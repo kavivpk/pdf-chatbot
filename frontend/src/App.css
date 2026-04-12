@@ -76,6 +76,14 @@
   -webkit-text-fill-color: transparent;
 }
 
+/* Light mode: h1 should be black, no gradient */
+body.light-mode .header h1 {
+  background: none;
+  -webkit-background-clip: unset;
+  -webkit-text-fill-color: #0f172a;
+  color: #0f172a;
+}
+
 .header p {
   color: var(--text-secondary);
   font-size: 1.1rem;
