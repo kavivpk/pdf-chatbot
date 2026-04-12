@@ -1,11 +1,11 @@
 import os
 import tempfile
 from langchain_community.document_loaders import PyPDFLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
 from langchain_groq import ChatGroq
-from langchain.chains import RetrievalQA
+from langchain_classic.chains import RetrievalQA
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -21,7 +21,7 @@ class RAGSystem:
             print("Warning: Valid GROQ_API_KEY not found in environment.")
             self.llm = None
         else:
-            self.llm = ChatGroq(model="llama3-8b-8192", temperature=0)
+            self.llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0)
 
     def process_pdf(self, file_bytes: bytes) -> str:
         """Process a PDF and update the vector store."""
