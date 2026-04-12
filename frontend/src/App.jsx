@@ -89,8 +89,8 @@ function App() {
 
   return (
     <div className="app-container">
-      <button className="theme-toggle-btn" onClick={toggleTheme} title="Toggle Theme">
-        {theme === 'dark' ? '☀️' : '🌙'}
+      <button className="theme-toggle-btn" onClick={toggleTheme}>
+        {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
       </button>
 
       <div className="glass-panel main-panel">

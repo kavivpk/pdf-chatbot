@@ -5,7 +5,7 @@
   --bg-color: #0f172a;
   --panel-bg: rgba(30, 41, 59, 0.7);
   --panel-border: rgba(255, 255, 255, 0.1);
-  --text-primary: #f8fafc;
+  --text-primary: #ffffff;
   --text-secondary: #94a3b8;
   --accent-color: #3b82f6;
   --accent-hover: #2563eb;
@@ -31,7 +31,7 @@ body.light-mode {
   --bg-color: #f1f5f9;
   --panel-bg: rgba(255, 255, 255, 0.85);
   --panel-border: rgba(0, 0, 0, 0.1);
-  --text-primary: #1e293b;
+  --text-primary: #0f172a;
   --text-secondary: #64748b;
   --accent-color: #2563eb;
   --accent-hover: #1d4ed8;
