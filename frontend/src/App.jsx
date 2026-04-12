@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import './App.css';
 
 function App() {
@@ -8,7 +8,20 @@ function App() {
   const [question, setQuestion] = useState('');
   const [chatHistory, setChatHistory] = useState([]);
   const [isAsking, setIsAsking] = useState(false);
+  const [theme, setTheme] = useState('dark');
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (theme === 'light') {
+      document.body.classList.add('light-mode');
+    } else {
+      document.body.classList.remove('light-mode');
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -35,7 +48,7 @@ function App() {
       }
 
       setUploadSuccess(true);
-      setChatHistory([{ type: 'system', text: `PDF "${file.name}" uploaded and processed successfully!` }]);
+      setChatHistory([{ type: 'system', text: `Document "${file.name}" uploaded and processed successfully!` }]);
     } catch (error) {
       alert("Error uploading file: " + error.message);
     } finally {
@@ -76,17 +89,21 @@ function App() {
 
   return (
     <div className="app-container">
+      <button className="theme-toggle-btn" onClick={toggleTheme} title="Toggle Theme">
+        {theme === 'dark' ? '☀️' : '🌙'}
+      </button>
+
       <div className="glass-panel main-panel">
         <header className="header">
-          <h1>PDF AI Chatbot</h1>
-          <p>Upload your document and instantly gain insights with intelligent semantic search.</p>
+          <h1>AI Document Chatbot</h1>
+          <p>Upload your document (PDF/Excel) and instantly gain insights with intelligent semantic search.</p>
         </header>
 
         <section className="upload-section">
           <div className="upload-box" onClick={() => fileInputRef.current.click()}>
             <input 
               type="file" 
-              accept=".pdf" 
+              accept=".pdf,.xlsx,.csv" 
               ref={fileInputRef} 
               onChange={handleFileChange} 
               style={{ display: 'none' }} 
@@ -94,7 +111,7 @@ function App() {
             {file ? (
               <span className="file-name">{file.name}</span>
             ) : (
-              <span className="upload-placeholder">Click to browse or drag PDF here</span>
+              <span className="upload-placeholder">Click to browse or drag PDF/Excel here</span>
             )}
           </div>
           <button 

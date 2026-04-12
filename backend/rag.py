@@ -1,5 +1,8 @@
 import os
 import tempfile
+import io
+import pandas as pd
+from langchain_core.documents import Document
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import HuggingFaceEmbeddings
@@ -48,6 +51,39 @@ class RAGSystem:
             return f"Successfully processed {len(chunks)} text chunks from PDF."
         finally:
             os.unlink(tmp_path)
+
+    def process_excel(self, file_bytes: bytes, filename: str) -> str:
+        """Process an Excel or CSV file and update the vector store."""
+        try:
+            if filename.endswith(".csv"):
+                df = pd.read_csv(io.BytesIO(file_bytes))
+            else:
+                df = pd.read_excel(io.BytesIO(file_bytes))
+            
+            # Convert each row into a readable sentence format
+            # Example: "Column1: Value1, Column2: Value2"
+            documents = []
+            for _, row in df.iterrows():
+                row_text = ", ".join([f"{col}: {val}" for col, val in row.items() if pd.notna(val)])
+                if row_text:
+                    documents.append(Document(page_content=row_text, metadata={"source": filename}))
+            
+            # Split the converted text into chunks for processing
+            text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
+            chunks = text_splitter.split_documents(documents)
+            
+            if not chunks:
+                return "No valid text found in the file."
+            
+            # Store embeddings
+            if self.vector_store is None:
+                self.vector_store = FAISS.from_documents(chunks, self.embeddings)
+            else:
+                self.vector_store.add_documents(chunks)
+                
+            return f"Successfully processed {len(chunks)} rows/chunks from {filename}."
+        except Exception as e:
+            raise Exception(f"Failed to process {filename}: {str(e)}")
 
     def ask_question(self, question: str) -> str:
         """Answer a question using the generated vector store and LLM."""

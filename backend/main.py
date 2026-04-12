@@ -20,13 +20,18 @@ class QuestionRequest(BaseModel):
     question: str
 
 @app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
-    if not file.filename.endswith(".pdf"):
-        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+async def upload_file(file: UploadFile = File(...)):
+    filename = file.filename.lower()
+    if not (filename.endswith(".pdf") or filename.endswith(".csv") or filename.endswith(".xlsx")):
+        raise HTTPException(status_code=400, detail="Only PDF, CSV, and Excel (.xlsx) files are supported.")
         
     try:
         contents = await file.read()
-        result_message = rag_system.process_pdf(contents)
+        if filename.endswith(".pdf"):
+            result_message = rag_system.process_pdf(contents)
+        else:
+            result_message = rag_system.process_excel(contents, file.filename)
+            
         return {"status": "success", "message": result_message}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

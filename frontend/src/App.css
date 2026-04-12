@@ -91,17 +91,17 @@
 .upload-box {
   width: 100%;
   padding: 2rem;
-  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border: 2px dashed var(--upload-border);
   border-radius: 16px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--upload-bg);
 }
 
 .upload-box:hover {
   border-color: var(--accent-color);
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--upload-bg-hover);
   transform: translateY(-2px);
 }
 
@@ -140,8 +140,8 @@
 }
 
 .success-badge {
-  background: rgba(16, 185, 129, 0.2);
-  color: #34d399;
+  background: var(--system-msg-bg);
+  color: var(--system-msg-color);
   padding: 0.5rem 1rem;
   border-radius: 8px;
   font-size: 0.9rem;
@@ -153,10 +153,10 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--chat-sec-bg);
   border-radius: 16px;
   padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--input-border);
   height: 400px;
 }
 
@@ -174,12 +174,12 @@
 }
 
 .chat-window::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--scrollbar-track);
   border-radius: 4px;
 }
 
 .chat-window::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
@@ -242,7 +242,7 @@
 
 .system-message .message-bubble {
   background: var(--system-msg-bg);
-  color: #a7f3d0;
+  color: var(--system-msg-color);
   font-size: 0.85rem;
   padding: 0.5rem 1rem;
   border-radius: 20px;
@@ -255,18 +255,18 @@
 
 .chat-input {
   flex: 1;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: 12px;
   padding: 0.8rem 1.2rem;
-  color: white;
+  color: var(--text-primary);
   outline: none;
   transition: all 0.3s ease;
 }
 
 .chat-input:focus {
   border-color: var(--accent-color);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--input-focus-bg);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
@@ -317,3 +317,30 @@
   0%, 80%, 100% { transform: scale(0); }
   40% { transform: scale(1); }
 }
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  color: var(--text-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  z-index: 100;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.theme-toggle-btn:hover {
+  transform: translateY(-2px);
+  color: var(--accent-color);
+}
+

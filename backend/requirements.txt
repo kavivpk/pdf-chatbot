@@ -8,3 +8,5 @@ faiss-cpu
 sentence-transformers
 langchain-groq
 python-dotenv
+pandas
+openpyxl

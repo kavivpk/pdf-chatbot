@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
+  /* Default dark mode colors */
   --bg-color: #0f172a;
   --panel-bg: rgba(30, 41, 59, 0.7);
   --panel-border: rgba(255, 255, 255, 0.1);
@@ -14,6 +15,40 @@
   --user-msg-bg: #3b82f6;
   --ai-msg-bg: rgba(255, 255, 255, 0.1);
   --system-msg-bg: rgba(16, 185, 129, 0.2);
+  --system-msg-color: #a7f3d0;
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --input-focus-bg: rgba(255, 255, 255, 0.1);
+  --input-border: rgba(255, 255, 255, 0.1);
+  --upload-border: rgba(255, 255, 255, 0.2);
+  --upload-bg: rgba(0, 0, 0, 0.2);
+  --upload-bg-hover: rgba(59, 130, 246, 0.1);
+  --chat-sec-bg: rgba(0, 0, 0, 0.2);
+  --scrollbar-track: rgba(255, 255, 255, 0.05);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+}
+
+body.light-mode {
+  --bg-color: #f1f5f9;
+  --panel-bg: rgba(255, 255, 255, 0.85);
+  --panel-border: rgba(0, 0, 0, 0.1);
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --accent-color: #2563eb;
+  --accent-hover: #1d4ed8;
+  
+  --user-msg-bg: #2563eb;
+  --ai-msg-bg: rgba(0, 0, 0, 0.05);
+  --system-msg-bg: rgba(16, 185, 129, 0.15);
+  --system-msg-color: #065f46;
+  --input-bg: rgba(0, 0, 0, 0.03);
+  --input-focus-bg: rgba(0, 0, 0, 0.06);
+  --input-border: rgba(0, 0, 0, 0.1);
+  --upload-border: rgba(0, 0, 0, 0.15);
+  --upload-bg: rgba(255, 255, 255, 0.5);
+  --upload-bg-hover: rgba(37, 99, 235, 0.05);
+  --chat-sec-bg: rgba(255, 255, 255, 0.5);
+  --scrollbar-track: rgba(0, 0, 0, 0.05);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
 }
 
 * {
