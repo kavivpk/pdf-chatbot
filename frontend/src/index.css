@@ -1,54 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-  /* Default dark mode colors */
-  --bg-color: #0f172a;
-  --panel-bg: rgba(30, 41, 59, 0.7);
-  --panel-border: rgba(255, 255, 255, 0.1);
-  --text-primary: #ffffff;
-  --text-secondary: #94a3b8;
-  --accent-color: #3b82f6;
-  --accent-hover: #2563eb;
+  /* ChatGPT Go Dark Scheme */
+  --bg-color: #0d0d0d;
+  --sidebar-bg: #171717;
+  --panel-bg: #171717;
+  --panel-border: rgba(255, 255, 255, 0.06);
+  --text-primary: #ececf1;
+  --text-secondary: #b4b4b4;
+  --accent-color: #2563eb;
+  --accent-hover: #1d4ed8;
   --success-color: #10b981;
   --error-color: #ef4444;
   
-  --user-msg-bg: #3b82f6;
-  --ai-msg-bg: rgba(255, 255, 255, 0.1);
-  --system-msg-bg: rgba(16, 185, 129, 0.2);
-  --system-msg-color: #a7f3d0;
-  --input-bg: rgba(255, 255, 255, 0.05);
-  --input-focus-bg: rgba(255, 255, 255, 0.1);
-  --input-border: rgba(255, 255, 255, 0.1);
-  --upload-border: rgba(255, 255, 255, 0.2);
-  --upload-bg: rgba(0, 0, 0, 0.2);
-  --upload-bg-hover: rgba(59, 130, 246, 0.1);
-  --chat-sec-bg: rgba(0, 0, 0, 0.2);
-  --scrollbar-track: rgba(255, 255, 255, 0.05);
-  --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+  --user-msg-bg: #212121;
+  --ai-msg-bg: transparent;
+  --system-msg-bg: rgba(16, 185, 129, 0.1);
+  --system-msg-color: #34d399;
+  --input-bg: #212121;
+  --input-focus-bg: #2d2d2d;
+  --input-border: rgba(255, 255, 255, 0.08);
+  --upload-border: rgba(255, 255, 255, 0.1);
+  --upload-bg: #1e1e1e;
+  --upload-bg-hover: rgba(59, 130, 246, 0.08);
+  --chat-sec-bg: transparent;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #424242;
+  --pill-bg: #212121;
+  --pill-hover-bg: #2d2d2d;
+  --sidebar-item-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-item-active: rgba(255, 255, 255, 0.12);
 }
 
 body.light-mode {
-  --bg-color: #f1f5f9;
-  --panel-bg: rgba(255, 255, 255, 0.85);
-  --panel-border: rgba(0, 0, 0, 0.1);
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --accent-color: #2563eb;
-  --accent-hover: #1d4ed8;
+  /* ChatGPT Go Light Scheme */
+  --bg-color: #ffffff;
+  --sidebar-bg: #f9f9f9;
+  --panel-bg: #ffffff;
+  --panel-border: rgba(0, 0, 0, 0.06);
+  --text-primary: #171717;
+  --text-secondary: #676767;
+  --accent-color: #1a56db;
+  --accent-hover: #1e40af;
   
-  --user-msg-bg: #2563eb;
-  --ai-msg-bg: rgba(0, 0, 0, 0.05);
-  --system-msg-bg: rgba(16, 185, 129, 0.15);
+  --user-msg-bg: #f4f4f4;
+  --ai-msg-bg: transparent;
+  --system-msg-bg: rgba(16, 185, 129, 0.1);
   --system-msg-color: #065f46;
-  --input-bg: rgba(0, 0, 0, 0.03);
-  --input-focus-bg: rgba(0, 0, 0, 0.06);
-  --input-border: rgba(0, 0, 0, 0.1);
-  --upload-border: rgba(0, 0, 0, 0.15);
-  --upload-bg: rgba(255, 255, 255, 0.5);
+  --input-bg: #f4f4f4;
+  --input-focus-bg: #e2e8f0;
+  --input-border: rgba(0, 0, 0, 0.08);
+  --upload-border: rgba(0, 0, 0, 0.1);
+  --upload-bg: #ffffff;
   --upload-bg-hover: rgba(37, 99, 235, 0.05);
-  --chat-sec-bg: rgba(255, 255, 255, 0.5);
-  --scrollbar-track: rgba(0, 0, 0, 0.05);
-  --scrollbar-thumb: rgba(0, 0, 0, 0.2);
+  --chat-sec-bg: transparent;
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: #cccccc;
+  --pill-bg: #f4f4f4;
+  --pill-hover-bg: #e2e8f0;
+  --sidebar-item-hover: rgba(0, 0, 0, 0.05);
+  --sidebar-item-active: rgba(0, 0, 0, 0.08);
 }
 
 * {
@@ -58,16 +69,19 @@ body.light-mode {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-color);
   color: var(--text-primary);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 button {
   font-family: 'Inter', sans-serif;
   cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
 }
 
 input {

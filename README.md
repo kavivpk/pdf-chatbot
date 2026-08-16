@@ -56,7 +56,7 @@ pip install -r requirements.txt
 Copy `.env.example` to `.env` and insert your Gemini API Key:
 ```bash
 cp .env.example .env
-# Edit .env file and set GEMINI_API_KEY
+# Edit .env file and set GROQ_API_KEY
 ```
 
 4. Run the API Server:
