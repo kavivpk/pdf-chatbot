@@ -13,8 +13,7 @@ import {
   HelpCircle, 
   Compass, 
   Sparkles, 
-  Clock, 
-  Plug, 
+  History, 
   Settings, 
   Sun, 
   Moon, 
@@ -25,7 +24,6 @@ import {
   ChevronDown,
   X,
   MessageSquare,
-  Pin,
   Sliders,
   Play
 } from 'lucide-react';
@@ -91,7 +89,9 @@ function App() {
   };
 
   const startNewChat = () => {
-    setChatHistory([{ type: 'system', text: activeFile ? `🧹 Chat reset. Context remains bound to "${activeFile.name}".` : '🧹 Chat reset. Please select/upload a file.' }]);
+    setChatHistory([]);
+    setActiveFile(null);
+    setUploadSuccess(false);
   };
 
   // Switch active document context from sidebar
@@ -304,31 +304,11 @@ function App() {
 
         {/* SIDEBAR NAVIGATION ITEMS */}
         <div className="sidebar-nav">
-          <div className="sidebar-section">
-            <div className="sidebar-item" onClick={() => setActiveTab('chat')}>
-              <Compass size={18} />
-              <span>Library</span>
-            </div>
-            <div className="sidebar-item">
-              <Clock size={18} />
-              <span>Scheduled</span>
-              <span className="sidebar-item-meta" style={{marginLeft: 'auto'}}>3</span>
-            </div>
-            <div className="sidebar-item">
-              <Plug size={18} />
-              <span>Plugins</span>
-            </div>
-            <div className="sidebar-item">
-              <MoreHorizontal size={18} />
-              <span>More</span>
-            </div>
-          </div>
-
-          {/* ACTIVE DOCUMENTS (PINNED SECTION) */}
+          {/* CHAT HISTORY (DOCUMENT CONTEXT HISTORY) */}
           <div className="sidebar-section">
             <div className="sidebar-section-title">
-              <span>Active Documents</span>
-              <Pin size={12} />
+              <span>Chat History</span>
+              <History size={12} />
             </div>
             
             {/* Search Files Box */}
@@ -344,7 +324,7 @@ function App() {
               <Search size={14} style={{color: 'var(--text-secondary)'}} />
               <input 
                 type="text" 
-                placeholder="Search documents..."
+                placeholder="Search history..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 style={{
@@ -361,7 +341,7 @@ function App() {
 
             {filteredFiles.length === 0 ? (
               <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '0.5rem 1rem', fontStyle: 'italic'}}>
-                No documents found
+                No documents in history
               </div>
             ) : (
               filteredFiles.map((fileItem, idx) => (
@@ -375,33 +355,13 @@ function App() {
                   <button 
                     style={{color: 'var(--text-secondary)', padding: '0.1rem'}}
                     onClick={(e) => handleDeleteFile(e, fileItem.name)}
-                    title="Remove context"
+                    title="Remove history"
                   >
-                    <Trash2 size={13} className="hover:text-red-500" />
+                    <Trash2 size={13} />
                   </button>
                 </div>
               ))
             )}
-          </div>
-
-          {/* MOCK PROJECTS LIST SECTION */}
-          <div className="sidebar-section">
-            <div className="sidebar-section-title">
-              <span>Projects</span>
-              <ChevronDown size={12} />
-            </div>
-            <div className="sidebar-item">
-              <Folder size={16} style={{color: '#a78bfa'}} />
-              <span>GFG Prep</span>
-            </div>
-            <div className="sidebar-item">
-              <Folder size={16} style={{color: '#f43f5e'}} />
-              <span>English Vocabulary</span>
-            </div>
-            <div className="sidebar-item">
-              <Folder size={16} style={{color: '#10b981'}} />
-              <span>SQL Queries</span>
-            </div>
           </div>
         </div>
 
