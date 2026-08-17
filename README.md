@@ -1,32 +1,48 @@
-# AI-Powered PDF Chatbot
+# StudyBot AI — Enterprise Document RAG Platform
 
-A full-stack AI-powered PDF chatbot built with React (Vite frontend) and FastAPI (Python backend), featuring semantic search via FAISS and Google Gemini.
+An enterprise-grade Retrieval-Augmented Generation (RAG) platform built with **React 19 (Vite)** and **FastAPI (Python)**, featuring fast semantic search via **FAISS** and **Groq Llama 3.1 8B**.
 
-## 🚀 Features
+---
 
-- **Upload & Process PDFs**: Extracts text from PDFs using `PyPDFLoader` and splits it into manageable tokens.
-- **Semantic Vector Search**: Uses HuggingFace's `all-MiniLM-L6-v2` embeddings stored locally via FAISS.
-- **Intelligent Q&A**: Uses Google Gemini to generate accurate answers based strictly on retrieved chunks (RAG).
-- **Beautiful Glassmorphic UI**: Fully responsive frontend built with React and custom vanilla CSS for a premium aesthetic.
-- **Real-time Interaction**: Chat UI with loading states and animated typing indicators.
+## 📚 Technical Documentation & Interview Guides
+
+For in-depth architectural details and technical interview preparation:
+- 📑 **[System Architecture & Design Document](file:///d:/Desktop/Git/pdf_chatbot/docs/ARCHITECTURE_AND_SYSTEM_DESIGN.md)**: Deep dive into the RAG pipeline, sequence flows, component architecture, and tech stack choices.
+- 🎯 **[Interview Mastery & Technical Q&A Guide](file:///d:/Desktop/Git/pdf_chatbot/docs/INTERVIEW_MASTERY_GUIDE.md)**: Elevator pitches (30s, 2m, 5m) and top 25 technical interview questions for product-based company interviews (FAANG / Tier-1).
+
+---
+
+## 🚀 Key Features
+
+- **Multi-Format Ingestion**: Supports unstructured documents (**PDF**) and structured tabular data (**CSV**, **Excel**).
+- **Sub-Millisecond Vector Search**: In-memory **FAISS** index for fast nearest-neighbor similarity retrieval.
+- **Groq LPU Acceleration**: High-throughput LLM inference powered by **Llama 3.1 8B** on Groq LPUs (>300 tokens/sec).
+- **Obsidian Dark ChatGPT Go UI**: Modern React 19 interface with glassmorphism, responsive drawer settings, and custom CSS design tokens.
+- **Sequential Thinking Ticker**: Real-time visualization of intermediate reasoning steps.
+- **Markdown & Code Formatting**: `react-markdown` integration for structured AI answers.
+- **Speech-to-Text Voice Dictation**: Web Speech API integration for direct voice querying.
+
+---
 
 ## 📁 Repository Structure
 
 ```
 pdf_chatbot/
+├── docs/
+│   ├── ARCHITECTURE_AND_SYSTEM_DESIGN.md # Detailed system design & component diagrams
+│   └── INTERVIEW_MASTERY_GUIDE.md        # Technical interview Q&A for product companies
 ├── backend/
-│   ├── .env.example        # Template for environment variables
-│   ├── main.py             # FastAPI entrypoint, routing & endpoints
-│   ├── rag.py              # LangChain RAG pipeline (vector DB, embeddings, LLM)
-│   └── requirements.txt    # Python dependencies
+│   ├── Procfile             # Cloud deployment entry point
+│   ├── main.py              # FastAPI endpoints (/upload, /ask)
+│   ├── rag.py               # RAG pipeline (document parsing, FAISS, Groq Llama 3.1)
+│   └── requirements.txt     # Optimized Python dependencies
 └── frontend/
     ├── package.json        
     ├── vite.config.js
     └── src/
-        ├── App.jsx         # Main React component (Upload + Chat logic)
-        ├── App.css         # Component-specific styles and animations
-        ├── index.css       # Global aesthetics and light/dark tokens
-        └── main.jsx        # App entry point
+        ├── App.jsx          # React 19 UI component (Chat, Sidebar, Settings)
+        ├── App.css          # Glassmorphism layout & animations
+        └── index.css        # Design tokens & obsidian dark theme
 ```
 
 ## ⚙️ Setup Instructions
