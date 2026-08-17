@@ -1,24 +1,24 @@
 import { useState, useRef, useEffect } from 'react';
-import { 
-  Plus, 
-  Send, 
-  Brain, 
-  Mic, 
-  Search, 
-  FileText, 
-  MoreHorizontal, 
-  Folder, 
-  Trash2, 
-  Upload, 
-  HelpCircle, 
-  Compass, 
-  Sparkles, 
-  History, 
-  Settings, 
-  Sun, 
-  Moon, 
-  CheckCircle, 
-  Loader2, 
+import {
+  Plus,
+  Send,
+  Brain,
+  Mic,
+  Search,
+  FileText,
+  MoreHorizontal,
+  Folder,
+  Trash2,
+  Upload,
+  HelpCircle,
+  Compass,
+  Sparkles,
+  History,
+  Settings,
+  Sun,
+  Moon,
+  CheckCircle,
+  Loader2,
   ArrowRight,
   Menu,
   ChevronDown,
@@ -46,7 +46,7 @@ function App() {
   const [thinkMode, setThinkMode] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  
+
   // Sequential thinking ticker state
   const THINK_STEPS = [
     'Searching document vector store for relevant chunks...',
@@ -136,13 +136,13 @@ function App() {
   const autoUpload = async (fileToUpload) => {
     setIsUploading(true);
     setUploadSuccess(false);
-    
+
     const formData = new FormData();
     formData.append('file', fileToUpload);
 
     try {
       setChatHistory(prev => [...prev, { type: 'system', text: `🔄 Uploading and processing "${fileToUpload.name}"...` }]);
-      
+
       const response = await fetch(`${API_BASE}/upload`, {
         method: 'POST',
         body: formData,
@@ -154,7 +154,7 @@ function App() {
       }
 
       const data = await response.json();
-      
+
       // Calculate mock sizing/chunks based on file properties
       const newFileObj = {
         name: fileToUpload.name,
@@ -167,7 +167,7 @@ function App() {
       setActiveFile(newFileObj);
       setUploadSuccess(true);
       setChatHistory(prev => [
-        ...prev, 
+        ...prev,
         { type: 'system', text: `✅ "${fileToUpload.name}" processed successfully! Asking questions is now enabled.` }
       ]);
     } catch (error) {
@@ -185,7 +185,7 @@ function App() {
       alert("Speech recognition is not supported in this browser. Please use Chrome.");
       return;
     }
-    
+
     if (voiceActive) {
       setVoiceActive(false);
       return;
@@ -256,15 +256,15 @@ function App() {
       }
 
       const data = await response.json();
-      
+
       // Stop ticker and clear
       if (thinkTickerRef.current) clearInterval(thinkTickerRef.current);
       setStepVisible(false);
 
       setChatHistory(prev => [
-        ...prev, 
-        { 
-          type: 'ai', 
+        ...prev,
+        {
+          type: 'ai',
           text: data.answer,
           thoughtSteps: thinkMode ? true : false
         }
@@ -279,7 +279,7 @@ function App() {
   };
 
   // Filter sidebar files based on query
-  const filteredFiles = uploadedFiles.filter(f => 
+  const filteredFiles = uploadedFiles.filter(f =>
     f.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -293,8 +293,8 @@ function App() {
             <span>StudyBot Go</span>
           </div>
           <div className="sidebar-actions">
-            <button 
-              className="btn-sidebar-icon" 
+            <button
+              className="btn-sidebar-icon"
               onClick={() => setIsSidebarCollapsed(true)}
               title="Close Sidebar"
             >
@@ -320,20 +320,21 @@ function App() {
               <span>Chat History</span>
               <History size={12} />
             </div>
-            
+
             {/* Search Files Box */}
             <div style={{
-              display: 'flex', 
-              alignItems: 'center', 
-              background: 'rgba(0,0,0,0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              background: 'rgba(255, 255, 255, 0.05)',
               border: '1px solid var(--panel-border)',
-              borderRadius: '6px',
-              padding: '0.2rem 0.5rem',
-              margin: '0.2rem 0.8rem 0.5rem 0.8rem'
+              borderRadius: '10px',
+              padding: '0.55rem 0.8rem',
+              margin: '0.4rem 0.8rem 0.8rem 0.8rem',
+              transition: 'border-color 0.2s, background 0.2s'
             }}>
-              <Search size={14} style={{color: 'var(--text-secondary)'}} />
-              <input 
-                type="text" 
+              <Search size={16} style={{ color: 'var(--text-secondary)' }} />
+              <input
+                type="text"
                 placeholder="Search history..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
@@ -341,29 +342,29 @@ function App() {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  fontSize: '0.75rem',
+                  fontSize: '0.88rem',
                   color: 'white',
-                  paddingLeft: '0.4rem',
+                  paddingLeft: '0.6rem',
                   width: '100%'
                 }}
               />
             </div>
 
             {filteredFiles.length === 0 ? (
-              <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '0.5rem 1rem', fontStyle: 'italic'}}>
+              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', padding: '0.5rem 1rem', fontStyle: 'italic' }}>
                 No documents in history
               </div>
             ) : (
               filteredFiles.map((fileItem, idx) => (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className={`sidebar-item ${activeFile && activeFile.name === fileItem.name ? 'active' : ''}`}
                   onClick={() => handleSelectFile(fileItem)}
                 >
-                  <FileText size={16} style={{color: '#60a5fa'}} />
+                  <FileText size={16} style={{ color: '#60a5fa' }} />
                   <span className="sidebar-item-text" title={fileItem.name}>{fileItem.name}</span>
-                  <button 
-                    style={{color: 'var(--text-secondary)', padding: '0.1rem'}}
+                  <button
+                    style={{ color: 'var(--text-secondary)', padding: '0.1rem' }}
                     onClick={(e) => handleDeleteFile(e, fileItem.name)}
                     title="Remove history"
                   >
@@ -386,7 +387,7 @@ function App() {
               </div>
             </div>
             <div className="user-profile-actions">
-              <button onClick={toggleTheme} style={{padding: '0.2rem'}} title="Toggle Theme">
+              <button onClick={toggleTheme} style={{ padding: '0.2rem' }} title="Toggle Theme">
                 {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
               </button>
             </div>
@@ -396,10 +397,10 @@ function App() {
 
       {/* MAIN CONTAINER */}
       <main className="main-content">
-        
+
         {/* COLLAPSED SIDEBAR BUTTON (Floating header element) */}
         {isSidebarCollapsed && (
-          <button 
+          <button
             onClick={() => setIsSidebarCollapsed(false)}
             style={{
               position: 'absolute',
@@ -420,16 +421,16 @@ function App() {
         )}
 
         {/* HEADER */}
-        <header className="main-header" style={{paddingLeft: isSidebarCollapsed ? '4rem' : '1.5rem'}}>
+        <header className="main-header" style={{ paddingLeft: isSidebarCollapsed ? '4rem' : '1.5rem' }}>
           <div className="header-left-actions">
             <div className="segment-tabs">
-              <div 
+              <div
                 className={`tab-btn ${activeTab === 'chat' ? 'active' : ''}`}
                 onClick={() => setActiveTab('chat')}
               >
                 Chat
               </div>
-              <div 
+              <div
                 className={`tab-btn ${activeTab === 'work' ? 'active' : ''}`}
                 onClick={() => setActiveTab('work')}
               >
@@ -474,28 +475,28 @@ function App() {
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <span style={{fontWeight: 600, fontSize: '0.95rem'}}>Settings</span>
+              <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>Settings</span>
               <button
                 onClick={() => setSettingsOpen(false)}
-                style={{color: 'var(--text-secondary)', padding: '0.2rem'}}
+                style={{ color: 'var(--text-secondary)', padding: '0.2rem' }}
               >
                 <X size={16} />
               </button>
             </div>
 
             {/* Settings items */}
-            <div style={{display: 'flex', flexDirection: 'column', padding: '0.5rem'}}>
+            <div style={{ display: 'flex', flexDirection: 'column', padding: '0.5rem' }}>
 
               {/* Theme */}
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '0.9rem 0.8rem', borderRadius: '8px'
               }}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
-                  {theme === 'dark' ? <Sun size={16} style={{color: '#facc15'}} /> : <Moon size={16} style={{color: '#818cf8'}} />}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                  {theme === 'dark' ? <Sun size={16} style={{ color: '#facc15' }} /> : <Moon size={16} style={{ color: '#818cf8' }} />}
                   <div>
-                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Theme</div>
-                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 500 }}>Theme</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</div>
                   </div>
                 </div>
                 <button
@@ -516,18 +517,18 @@ function App() {
                 </button>
               </div>
 
-              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+              <div style={{ height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem' }} />
 
               {/* Think Mode */}
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '0.9rem 0.8rem', borderRadius: '8px'
               }}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
-                  <Brain size={16} style={{color: thinkMode ? '#2563eb' : 'var(--text-secondary)'}} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                  <Brain size={16} style={{ color: thinkMode ? '#2563eb' : 'var(--text-secondary)' }} />
                   <div>
-                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Think Mode</div>
-                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>Show RAG reasoning steps</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 500 }}>Think Mode</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Show RAG reasoning steps</div>
                   </div>
                 </div>
                 <button
@@ -548,18 +549,18 @@ function App() {
                 </button>
               </div>
 
-              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+              <div style={{ height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem' }} />
 
               {/* Sidebar */}
               <div style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
                 padding: '0.9rem 0.8rem', borderRadius: '8px'
               }}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
-                  <Menu size={16} style={{color: 'var(--text-secondary)'}} />
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
+                  <Menu size={16} style={{ color: 'var(--text-secondary)' }} />
                   <div>
-                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Sidebar</div>
-                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{isSidebarCollapsed ? 'Hidden' : 'Visible'}</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 500 }}>Sidebar</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>{isSidebarCollapsed ? 'Hidden' : 'Visible'}</div>
                   </div>
                 </div>
                 <button
@@ -580,7 +581,7 @@ function App() {
                 </button>
               </div>
 
-              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+              <div style={{ height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem' }} />
 
               {/* New Chat */}
               <button
@@ -595,10 +596,10 @@ function App() {
                 onMouseEnter={e => e.currentTarget.style.background = 'var(--sidebar-item-hover)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
               >
-                <MessageSquare size={16} style={{color: 'var(--text-secondary)'}} />
+                <MessageSquare size={16} style={{ color: 'var(--text-secondary)' }} />
                 <div>
-                  <div style={{fontSize: '0.85rem', fontWeight: 500}}>New Chat</div>
-                  <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>Clear and start fresh</div>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 500 }}>New Chat</div>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Clear and start fresh</div>
                 </div>
               </button>
 
@@ -608,7 +609,7 @@ function App() {
 
         {/* MAIN PANEL CONTENT (SWITCHABLE VIA TABS) */}
         {activeTab === 'chat' ? (
-          
+
           /* CHAT INTERFACE */
           <div className="chat-container">
             {chatHistory.length === 0 ? (
@@ -616,7 +617,7 @@ function App() {
                 <div className="greeting-logo">💡</div>
                 <h2 className="greeting-title">What's on the agenda today?</h2>
                 <p className="greeting-subtitle">
-                  Upload a PDF, CSV, or Excel file using the plus icon, select a document context, 
+                  Upload a PDF, CSV, or Excel file using the plus icon, select a document context,
                   and ask anything to extract summaries or query details dynamically.
                 </p>
               </div>
@@ -624,7 +625,7 @@ function App() {
               <div className="messages-list">
                 {chatHistory.map((msg, idx) => (
                   <div key={idx} className={`message-row ${msg.type}-row`}>
-                    
+
                     {/* AVATAR */}
                     {msg.type !== 'system' && (
                       <div className={`message-avatar ${msg.type}-avatar`}>
@@ -634,11 +635,11 @@ function App() {
 
                     {/* BODY */}
                     <div className="message-body">
-                      
+
                       {/* Thinking Process — collapsed summary, click to expand */}
                       {msg.type === 'ai' && msg.thoughtSteps && (
                         <div className="thinking-box">
-                          <div 
+                          <div
                             className="thinking-header"
                             onClick={() => setShowThinkingProcess(!showThinkingProcess)}
                           >
@@ -646,8 +647,8 @@ function App() {
                               <Brain size={14} />
                               <span>Thinking Process</span>
                             </div>
-                            <ChevronDown 
-                              size={12} 
+                            <ChevronDown
+                              size={12}
                               style={{
                                 transform: showThinkingProcess ? 'rotate(180deg)' : 'rotate(0deg)',
                                 transition: 'transform 0.2s'
@@ -688,7 +689,7 @@ function App() {
                       {thinkMode && (
                         <div className="thinking-box">
                           <div className="thinking-header-left">
-                            <Brain size={14} style={{animation: 'pulse 1.5s infinite'}} />
+                            <Brain size={14} style={{ animation: 'pulse 1.5s infinite' }} />
                             <span style={
                               {
                                 opacity: stepVisible ? 1 : 0,
@@ -707,14 +708,14 @@ function App() {
                     </div>
                   </div>
                 )}
-                
+
                 <div ref={chatEndRef} />
               </div>
             )}
 
             {/* FLOATING ACTION INTERFACE BAR */}
             <div className="input-container">
-              
+
               {/* Dynamic immediate upload notification popup */}
               {isUploading && (
                 <div className="upload-status-toast">
@@ -726,9 +727,9 @@ function App() {
               <form className="input-pill-wrapper" onSubmit={handleAskQuestion}>
                 <div className="pill-upper-row">
                   {/* Plus Icon triggering hidden file explorer */}
-                  <button 
-                    type="button" 
-                    className="pill-btn btn-plus" 
+                  <button
+                    type="button"
+                    className="pill-btn btn-plus"
                     onClick={() => fileInputRef.current.click()}
                     title="Upload CSV, Excel, or PDF document"
                   >
@@ -747,8 +748,8 @@ function App() {
                     <div className="pill-file-badge" title={`Sized: ${activeFile.size}`}>
                       <FileText size={12} />
                       <span>{activeFile.name}</span>
-                      <button 
-                        type="button" 
+                      <button
+                        type="button"
                         onClick={() => setActiveFile(null)}
                         title="Deselect document context"
                       >
@@ -769,13 +770,13 @@ function App() {
 
                   {/* Only Voice + Send buttons */}
                   <div className="pill-controls">
-                    <button 
-                      type="button" 
+                    <button
+                      type="button"
                       className={`pill-btn ${voiceActive ? 'active' : ''}`}
                       onClick={handleVoiceInput}
                       title="Speech-to-Text Voice Dictation"
                     >
-                      <Mic size={18} style={{color: voiceActive ? '#ef4444' : 'inherit'}} />
+                      <Mic size={18} style={{ color: voiceActive ? '#ef4444' : 'inherit' }} />
                     </button>
                     <button
                       type="submit"
@@ -791,11 +792,11 @@ function App() {
             </div>
           </div>
         ) : (
-          
+
           /* WORK TAB: STUNNING RAG WORKSPACE ANALYTICS & PARAMETERS */
           <div style={{
-            flex: 1, 
-            overflowY: 'auto', 
+            flex: 1,
+            overflowY: 'auto',
             padding: '2rem 3rem',
             maxWidth: '1000px',
             margin: '0 auto',
@@ -804,17 +805,17 @@ function App() {
             flexDirection: 'column',
             gap: '2rem'
           }}>
-            <div style={{display: 'flex', alignItems: 'center', gap: '0.8rem'}}>
-              <Sliders size={26} style={{color: '#2563eb'}} />
-              <h2 style={{fontFamily: 'Outfit', fontSize: '1.8rem', fontWeight: 600}}>Document RAG Parameters</h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+              <Sliders size={26} style={{ color: '#2563eb' }} />
+              <h2 style={{ fontFamily: 'Outfit', fontSize: '1.8rem', fontWeight: 600 }}>Document RAG Parameters</h2>
             </div>
-            
+
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 150px))',
               gap: '1.5rem'
             }}>
-              
+
               {/* Configuration panel CARD */}
               <div style={{
                 background: 'var(--sidebar-bg)',
@@ -825,55 +826,55 @@ function App() {
                 flexDirection: 'column',
                 gap: '1.2rem'
               }}>
-                <h3 style={{fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem'}}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem' }}>
                   Chunking Parameters
                 </h3>
-                
-                <div style={{display: 'flex', flexDirection: 'column', gap: '0.5rem'}}>
-                  <div style={{display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem'}}>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem' }}>
                     <span>Target Chunk Size:</span>
-                    <strong style={{marginLeft: 'auto'}}>{chunkSize} tokens</strong>
+                    <strong style={{ marginLeft: 'auto' }}>{chunkSize} tokens</strong>
                   </div>
-                  <input 
-                    type="range" 
-                    min="200" 
-                    max="2000" 
+                  <input
+                    type="range"
+                    min="200"
+                    max="2000"
                     step="100"
                     value={chunkSize}
                     onChange={e => setChunkSize(parseInt(e.target.value))}
-                    style={{width: '100%', accentColor: '#2563eb'}}
+                    style={{ width: '100%', accentColor: '#2563eb' }}
                   />
                 </div>
 
-                <div style={{display: 'flex', flexDirection: 'column', gap: '0.5rem'}}>
-                  <div style={{display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem'}}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem' }}>
                     <span>Chunk Overlap:</span>
-                    <strong style={{marginLeft: 'auto'}}>{chunkOverlap} tokens</strong>
+                    <strong style={{ marginLeft: 'auto' }}>{chunkOverlap} tokens</strong>
                   </div>
-                  <input 
-                    type="range" 
-                    min="0" 
-                    max="500" 
+                  <input
+                    type="range"
+                    min="0"
+                    max="500"
                     step="20"
                     value={chunkOverlap}
                     onChange={e => setChunkOverlap(parseInt(e.target.value))}
-                    style={{width: '100%', accentColor: '#2563eb'}}
+                    style={{ width: '100%', accentColor: '#2563eb' }}
                   />
                 </div>
 
-                <div style={{display: 'flex', flexDirection: 'column', gap: '0.5rem'}}>
-                  <div style={{display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem'}}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyBetween: 'space-between', fontSize: '0.85rem' }}>
                     <span>Retrieval Top-K (Passages):</span>
-                    <strong style={{marginLeft: 'auto'}}>k = {ragK}</strong>
+                    <strong style={{ marginLeft: 'auto' }}>k = {ragK}</strong>
                   </div>
-                  <input 
-                    type="range" 
-                    min="1" 
-                    max="10" 
+                  <input
+                    type="range"
+                    min="1"
+                    max="10"
                     step="1"
                     value={ragK}
                     onChange={e => setRagK(parseInt(e.target.value))}
-                    style={{width: '100%', accentColor: '#2563eb'}}
+                    style={{ width: '100%', accentColor: '#2563eb' }}
                   />
                 </div>
               </div>
@@ -888,11 +889,11 @@ function App() {
                 flexDirection: 'column',
                 gap: '1rem'
               }}>
-                <h3 style={{fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem'}}>
+                <h3 style={{ fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem' }}>
                   System Instructions
                 </h3>
-                
-                <textarea 
+
+                <textarea
                   value={systemPrompt}
                   onChange={e => setSystemPrompt(e.target.value)}
                   style={{
@@ -909,7 +910,7 @@ function App() {
                     outline: 'none'
                   }}
                 />
-                
+
                 <button style={{
                   background: '#2563eb',
                   color: 'white',
@@ -938,27 +939,27 @@ function App() {
               flexDirection: 'column',
               gap: '1rem'
             }}>
-              <h3 style={{fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem'}}>
+              <h3 style={{ fontSize: '1rem', fontWeight: 600, borderBottom: '1px solid var(--panel-border)', paddingBottom: '0.5rem' }}>
                 Vector Store Document Details
               </h3>
-              
-              <div style={{overflowX: 'auto'}}>
-                <table style={{width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', textAlign: 'left'}}>
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', textAlign: 'left' }}>
                   <thead>
-                    <tr style={{borderBottom: '1px solid var(--panel-border)'}}>
-                      <th style={{padding: '0.8rem 0'}}>Document Name</th>
-                      <th style={{padding: '0.8rem 0'}}>Vector Size</th>
-                      <th style={{padding: '0.8rem 0'}}>Analyzed Date</th>
-                      <th style={{padding: '0.8rem 0'}}>Status</th>
+                    <tr style={{ borderBottom: '1px solid var(--panel-border)' }}>
+                      <th style={{ padding: '0.8rem 0' }}>Document Name</th>
+                      <th style={{ padding: '0.8rem 0' }}>Vector Size</th>
+                      <th style={{ padding: '0.8rem 0' }}>Analyzed Date</th>
+                      <th style={{ padding: '0.8rem 0' }}>Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {uploadedFiles.map((fileInfo, keyId) => (
-                      <tr key={keyId} style={{borderBottom: '1px solid rgba(255,255,255,0.02)'}}>
-                        <td style={{padding: '0.8rem 0', fontWeight: 500}}>{fileInfo.name}</td>
-                        <td style={{padding: '0.8rem 0'}}>{fileInfo.chunks} vectors ({fileInfo.size})</td>
-                        <td style={{padding: '0.8rem 0', color: 'var(--text-secondary)'}}>{fileInfo.date}</td>
-                        <td style={{padding: '0.8rem 0', color: '#10b981'}}>Active Vectorized</td>
+                      <tr key={keyId} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)' }}>
+                        <td style={{ padding: '0.8rem 0', fontWeight: 500 }}>{fileInfo.name}</td>
+                        <td style={{ padding: '0.8rem 0' }}>{fileInfo.chunks} vectors ({fileInfo.size})</td>
+                        <td style={{ padding: '0.8rem 0', color: 'var(--text-secondary)' }}>{fileInfo.date}</td>
+                        <td style={{ padding: '0.8rem 0', color: '#10b981' }}>Active Vectorized</td>
                       </tr>
                     ))}
                   </tbody>
