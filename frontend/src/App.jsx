@@ -30,6 +30,8 @@ import {
 import ReactMarkdown from 'react-markdown';
 import './App.css';
 
+const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+
 function App() {
   const [file, setFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -141,7 +143,7 @@ function App() {
     try {
       setChatHistory(prev => [...prev, { type: 'system', text: `🔄 Uploading and processing "${fileToUpload.name}"...` }]);
       
-      const response = await fetch('http://127.0.0.1:8000/upload', {
+      const response = await fetch(`${API_BASE}/upload`, {
         method: 'POST',
         body: formData,
       });
@@ -242,7 +244,7 @@ function App() {
 
     try {
 
-      const response = await fetch('http://127.0.0.1:8000/ask', {
+      const response = await fetch(`${API_BASE}/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: currentQuestion }),

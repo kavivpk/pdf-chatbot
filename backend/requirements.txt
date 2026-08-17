@@ -4,9 +4,11 @@ python-multipart
 pypdf
 langchain
 langchain-community
+langchain-classic
 faiss-cpu
-sentence-transformers
 langchain-groq
+groq
 python-dotenv
 pandas
 openpyxl
+numpy
