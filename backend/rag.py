@@ -22,7 +22,7 @@ class GroqEmbeddings(Embeddings):
     
     def __init__(self):
         self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-        self.model = "llama-3.1-8b-instant"  # fallback: use LLM to create simple hash-based embeddings
+        self.model = "openai/gpt-oss-20b"  # fallback: use LLM to create simple hash-based embeddings
         self._cache = {}
     
     def _embed_text(self, text: str) -> List[float]:
@@ -60,7 +60,7 @@ class RAGSystem:
             print("Warning: Valid GROQ_API_KEY not found in environment.")
             self.llm = None
         else:
-            self.llm = ChatGroq(model="llama-3.1-8b-instant", temperature=0)
+            self.llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0)
 
     def process_pdf(self, file_bytes: bytes) -> str:
         """Process a PDF and update the vector store."""
