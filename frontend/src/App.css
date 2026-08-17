@@ -11,6 +11,17 @@
   transition: background-color 0.3s ease;
 }
 
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 /* LEFT SIDEBAR */
 .sidebar {
   width: 260px;
@@ -784,4 +795,117 @@
   .input-container {
     padding: 1rem;
   }
+}
+
+/* ── Markdown Rendering in AI bubbles ── */
+.markdown-bubble {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  background: transparent !important;
+  max-width: 100%;
+}
+
+.markdown-bubble p {
+  margin: 0 0 0.75rem 0;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
+
+.markdown-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-bubble ol,
+.markdown-bubble ul {
+  padding-left: 1.4rem;
+  margin: 0.5rem 0 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.markdown-bubble li {
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.markdown-bubble li > p {
+  margin: 0;
+}
+
+.markdown-bubble strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.markdown-bubble em {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+.markdown-bubble h1,
+.markdown-bubble h2,
+.markdown-bubble h3 {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+  color: var(--text-primary);
+}
+
+.markdown-bubble h1 { font-size: 1.3rem; }
+.markdown-bubble h2 { font-size: 1.1rem; }
+.markdown-bubble h3 { font-size: 0.95rem; }
+
+.markdown-bubble code {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.82rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  padding: 0.15rem 0.45rem;
+  color: #93c5fd;
+}
+
+.light-mode .markdown-bubble code {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #1d4ed8;
+}
+
+.markdown-bubble pre {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.light-mode .markdown-bubble pre {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.markdown-bubble pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.markdown-bubble blockquote {
+  border-left: 3px solid #2563eb;
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.8rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  background: rgba(37, 99, 235, 0.05);
+  border-radius: 0 6px 6px 0;
+}
+
+.markdown-bubble hr {
+  border: none;
+  border-top: 1px solid var(--panel-border);
+  margin: 0.75rem 0;
 }

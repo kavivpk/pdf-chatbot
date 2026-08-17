@@ -27,39 +27,42 @@ import {
   Sliders,
   Play
 } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 import './App.css';
 
 function App() {
   const [file, setFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [uploadSuccess, setUploadSuccess] = useState(true); // Default true since we mock-initialize kaviyarasu_web.pdf
+  const [uploadSuccess, setUploadSuccess] = useState(false); // Always start fresh
   const [question, setQuestion] = useState('');
-  const [chatHistory, setChatHistory] = useState([
-    { type: 'system', text: '✅ "kaviyarasu_web.pdf" loaded from library. Ask anything about it!' }
-  ]);
+  const [chatHistory, setChatHistory] = useState([]); // Always start with empty chat
   const [isAsking, setIsAsking] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState('chat'); // 'chat' or 'work'
   const [searchQuery, setSearchQuery] = useState('');
-  const [thinkMode, setThinkMode] = useState(true); // Default thinking mode ON to impress the user
+  const [thinkMode, setThinkMode] = useState(true);
   const [voiceActive, setVoiceActive] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   
-  // Custom states for thinking step visualization
-  const [thinkingSteps, setThinkingSteps] = useState([
-    { id: 1, label: 'Searching document vector store for relevant chunks...', status: 'pending' },
-    { id: 2, label: 'Analyzing semantic similarities with Groq Embeddings...', status: 'pending' },
-    { id: 3, label: 'Synthesizing response based on retrieved facts...', status: 'pending' }
-  ]);
-  const [showThinkingProcess, setShowThinkingProcess] = useState(true);
+  // Sequential thinking ticker state
+  const THINK_STEPS = [
+    'Searching document vector store for relevant chunks...',
+    'Analyzing semantic similarities with Groq embeddings...',
+    'Synthesizing response based on retrieved facts...'
+  ];
+  const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const [stepVisible, setStepVisible] = useState(true);
+  const thinkTickerRef = useRef(null);
+  const [showThinkingProcess, setShowThinkingProcess] = useState(false);
 
-  // Library/Recent Files State initialized with kaviyarasu_web.pdf from screenshot
+  // Library/Recent Files State (sidebar history — no file active on start)
   const [uploadedFiles, setUploadedFiles] = useState([
-    { name: 'kaviyarasu_web.pdf', date: 'Just now', chunks: 24, size: '1.2 MB' },
-    { name: 'financial_report_2026.xlsx', date: '2 hours ago', chunks: 45, size: '840 KB' },
-    { name: 'student_database.csv', date: '1 day ago', chunks: 12, size: '240 KB' }
+    { name: 'kaviyarasu_web.pdf', date: 'Yesterday', chunks: 24, size: '1.2 MB' },
+    { name: 'financial_report_2026.xlsx', date: '2 days ago', chunks: 45, size: '840 KB' },
+    { name: 'student_database.csv', date: '3 days ago', chunks: 12, size: '240 KB' }
   ]);
-  const [activeFile, setActiveFile] = useState(uploadedFiles[0]);
+  const [activeFile, setActiveFile] = useState(null); // No file active on startup
 
   // RAG Workspace parameter states (for the 'Work' tab settings panel)
   const [ragK, setRagK] = useState(4);
@@ -221,22 +224,23 @@ function App() {
     setChatHistory(prev => [...prev, { type: 'user', text: currentQuestion }]);
     setIsAsking(true);
 
-    // Initialize thinking step states
-    setThinkingSteps([
-      { id: 1, label: 'Searching document vector store for relevant chunks...', status: 'processing' },
-      { id: 2, label: 'Analyzing semantic similarities with Groq Embeddings...', status: 'pending' },
-      { id: 3, label: 'Synthesizing response based on retrieved facts...', status: 'pending' }
-    ]);
+    // Start sequential thinking ticker animation
+    setActiveStepIdx(0);
+    setStepVisible(true);
+    if (thinkTickerRef.current) clearInterval(thinkTickerRef.current);
+    if (thinkMode) {
+      thinkTickerRef.current = setInterval(() => {
+        // Fade out current step
+        setStepVisible(false);
+        setTimeout(() => {
+          // Advance to next step and fade in
+          setActiveStepIdx(prev => (prev + 1) % THINK_STEPS.length);
+          setStepVisible(true);
+        }, 400);
+      }, 1400);
+    }
 
     try {
-      // Simulate sequential visual steps if thinkMode is active (for premium UX feeling)
-      if (thinkMode) {
-        await new Promise(r => setTimeout(r, 600));
-        setThinkingSteps(prev => prev.map(s => s.id === 1 ? { ...s, status: 'done' } : s.id === 2 ? { ...s, status: 'processing' } : s));
-        await new Promise(r => setTimeout(r, 600));
-        setThinkingSteps(prev => prev.map(s => s.id === 2 ? { ...s, status: 'done' } : s.id === 3 ? { ...s, status: 'processing' } : s));
-        await new Promise(r => setTimeout(r, 400));
-      }
 
       const response = await fetch('http://127.0.0.1:8000/ask', {
         method: 'POST',
@@ -251,8 +255,10 @@ function App() {
 
       const data = await response.json();
       
-      setThinkingSteps(prev => prev.map(s => ({ ...s, status: 'done' })));
-      
+      // Stop ticker and clear
+      if (thinkTickerRef.current) clearInterval(thinkTickerRef.current);
+      setStepVisible(false);
+
       setChatHistory(prev => [
         ...prev, 
         { 
@@ -262,6 +268,8 @@ function App() {
         }
       ]);
     } catch (error) {
+      if (thinkTickerRef.current) clearInterval(thinkTickerRef.current);
+      setStepVisible(false);
       setChatHistory(prev => [...prev, { type: 'system', text: `❌ Error: ${error.message}` }]);
     } finally {
       setIsAsking(false);
@@ -429,11 +437,172 @@ function App() {
           </div>
 
           <div className="header-right-actions">
-            <button className="btn-sidebar-icon" title="Workspace Settings">
+            <button
+              className={`btn-sidebar-icon ${settingsOpen ? 'active' : ''}`}
+              title="Settings"
+              onClick={() => setSettingsOpen(prev => !prev)}
+            >
               <Settings size={18} />
             </button>
           </div>
         </header>
+
+        {/* SETTINGS PANEL — slide in from right */}
+        {settingsOpen && (
+          <div style={{
+            position: 'absolute',
+            top: '61px',
+            right: 0,
+            width: '280px',
+            height: 'calc(100% - 61px)',
+            background: 'var(--sidebar-bg)',
+            borderLeft: '1px solid var(--panel-border)',
+            zIndex: 200,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0',
+            overflowY: 'auto',
+            animation: 'slideInRight 0.22s cubic-bezier(0.4,0,0.2,1)'
+          }}>
+            {/* Header */}
+            <div style={{
+              padding: '1rem 1.2rem',
+              borderBottom: '1px solid var(--panel-border)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <span style={{fontWeight: 600, fontSize: '0.95rem'}}>Settings</span>
+              <button
+                onClick={() => setSettingsOpen(false)}
+                style={{color: 'var(--text-secondary)', padding: '0.2rem'}}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Settings items */}
+            <div style={{display: 'flex', flexDirection: 'column', padding: '0.5rem'}}>
+
+              {/* Theme */}
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                padding: '0.9rem 0.8rem', borderRadius: '8px'
+              }}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
+                  {theme === 'dark' ? <Sun size={16} style={{color: '#facc15'}} /> : <Moon size={16} style={{color: '#818cf8'}} />}
+                  <div>
+                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Theme</div>
+                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</div>
+                  </div>
+                </div>
+                <button
+                  onClick={toggleTheme}
+                  style={{
+                    width: '42px', height: '24px', borderRadius: '99px',
+                    background: theme === 'dark' ? '#2563eb' : '#e2e8f0',
+                    position: 'relative', transition: 'background 0.2s'
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px',
+                    left: theme === 'dark' ? '21px' : '3px',
+                    width: '18px', height: '18px', borderRadius: '50%',
+                    background: 'white', transition: 'left 0.2s',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                  }} />
+                </button>
+              </div>
+
+              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+
+              {/* Think Mode */}
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                padding: '0.9rem 0.8rem', borderRadius: '8px'
+              }}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
+                  <Brain size={16} style={{color: thinkMode ? '#2563eb' : 'var(--text-secondary)'}} />
+                  <div>
+                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Think Mode</div>
+                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>Show RAG reasoning steps</div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setThinkMode(prev => !prev)}
+                  style={{
+                    width: '42px', height: '24px', borderRadius: '99px',
+                    background: thinkMode ? '#2563eb' : 'rgba(255,255,255,0.1)',
+                    position: 'relative', transition: 'background 0.2s'
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px',
+                    left: thinkMode ? '21px' : '3px',
+                    width: '18px', height: '18px', borderRadius: '50%',
+                    background: 'white', transition: 'left 0.2s',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                  }} />
+                </button>
+              </div>
+
+              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+
+              {/* Sidebar */}
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                padding: '0.9rem 0.8rem', borderRadius: '8px'
+              }}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.7rem'}}>
+                  <Menu size={16} style={{color: 'var(--text-secondary)'}} />
+                  <div>
+                    <div style={{fontSize: '0.85rem', fontWeight: 500}}>Sidebar</div>
+                    <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{isSidebarCollapsed ? 'Hidden' : 'Visible'}</div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setIsSidebarCollapsed(prev => !prev)}
+                  style={{
+                    width: '42px', height: '24px', borderRadius: '99px',
+                    background: !isSidebarCollapsed ? '#2563eb' : 'rgba(255,255,255,0.1)',
+                    position: 'relative', transition: 'background 0.2s'
+                  }}
+                >
+                  <span style={{
+                    position: 'absolute', top: '3px',
+                    left: !isSidebarCollapsed ? '21px' : '3px',
+                    width: '18px', height: '18px', borderRadius: '50%',
+                    background: 'white', transition: 'left 0.2s',
+                    boxShadow: '0 1px 3px rgba(0,0,0,0.3)'
+                  }} />
+                </button>
+              </div>
+
+              <div style={{height: '1px', background: 'var(--panel-border)', margin: '0 0.8rem'}} />
+
+              {/* New Chat */}
+              <button
+                onClick={() => { startNewChat(); setSettingsOpen(false); }}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: '0.7rem',
+                  padding: '0.9rem 0.8rem', borderRadius: '8px',
+                  width: '100%', textAlign: 'left',
+                  transition: 'background 0.2s',
+                  color: 'var(--text-primary)'
+                }}
+                onMouseEnter={e => e.currentTarget.style.background = 'var(--sidebar-item-hover)'}
+                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+              >
+                <MessageSquare size={16} style={{color: 'var(--text-secondary)'}} />
+                <div>
+                  <div style={{fontSize: '0.85rem', fontWeight: 500}}>New Chat</div>
+                  <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>Clear and start fresh</div>
+                </div>
+              </button>
+
+            </div>
+          </div>
+        )}
 
         {/* MAIN PANEL CONTENT (SWITCHABLE VIA TABS) */}
         {activeTab === 'chat' ? (
@@ -464,7 +633,7 @@ function App() {
                     {/* BODY */}
                     <div className="message-body">
                       
-                      {/* Dynamic Thinking Process indicator inside AI response bubble */}
+                      {/* Thinking Process — collapsed summary, click to expand */}
                       {msg.type === 'ai' && msg.thoughtSteps && (
                         <div className="thinking-box">
                           <div 
@@ -485,25 +654,23 @@ function App() {
                           </div>
                           {showThinkingProcess && (
                             <div className="thinking-steps">
-                              <div className="thinking-step done">
-                                <CheckCircle size={12} />
-                                <span>Searched document vector database</span>
-                              </div>
-                              <div className="thinking-step done">
-                                <CheckCircle size={12} />
-                                <span>Analyzed chunk semantic relevancy</span>
-                              </div>
-                              <div className="thinking-step done">
-                                <CheckCircle size={12} />
-                                <span>Synthesized answer with Llama 3.1</span>
-                              </div>
+                              {THINK_STEPS.map((step, i) => (
+                                <div key={i} className="thinking-step done">
+                                  <CheckCircle size={12} />
+                                  <span>{step}</span>
+                                </div>
+                              ))}
                             </div>
                           )}
                         </div>
                       )}
 
-                      <div className="message-bubble">
-                        {msg.text}
+                      <div className={`message-bubble ${msg.type === 'ai' ? 'markdown-bubble' : ''}`}>
+                        {msg.type === 'ai' ? (
+                          <ReactMarkdown>{msg.text}</ReactMarkdown>
+                        ) : (
+                          msg.text
+                        )}
                       </div>
                     </div>
                   </div>
@@ -519,30 +686,20 @@ function App() {
                       {thinkMode && (
                         <div className="thinking-box">
                           <div className="thinking-header-left">
-                            <Brain size={14} className="animate-pulse" />
-                            <span>Thinking...</span>
+                            <Brain size={14} style={{animation: 'pulse 1.5s infinite'}} />
+                            <span style={
+                              {
+                                opacity: stepVisible ? 1 : 0,
+                                transform: stepVisible ? 'translateY(0)' : 'translateY(-6px)',
+                                transition: 'opacity 0.35s ease, transform 0.35s ease',
+                                fontSize: '0.8rem',
+                                color: 'var(--text-secondary)',
+                                marginLeft: '0.4rem'
+                              }
+                            }>
+                              {THINK_STEPS[activeStepIdx]}
+                            </span>
                           </div>
-                          <div className="thinking-steps">
-                            {thinkingSteps.map((step) => (
-                              <div key={step.id} className={`thinking-step ${step.status}`}>
-                                {step.status === 'done' ? (
-                                  <CheckCircle size={12} className="text-emerald-500" />
-                                ) : step.status === 'processing' ? (
-                                  <Loader2 size={12} className="animate-spin text-blue-500" />
-                                ) : (
-                                  <span style={{width: 12, height: 12, borderRadius: '50%', background: 'rgba(255,255,255,0.1)', display: 'inline-block'}} />
-                                )}
-                                <span>{step.label}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      
-                      {/* Only show typing dots when not showing active thinking logs */}
-                      {(!thinkMode || thinkingSteps[2].status === 'done') && (
-                        <div className="message-bubble typing-indicator-chat">
-                          <span></span><span></span><span></span>
                         </div>
                       )}
                     </div>
@@ -601,23 +758,15 @@ function App() {
                   {/* Standard Search Query input bar */}
                   <input
                     type="text"
-                    placeholder={activeFile ? `Ask anything about ${activeFile.name}...` : "Attach a document using '+' to begin..."}
+                    placeholder={activeFile ? `Ask anything about ${activeFile.name}...` : "Upload a document using '+' to start chatting..."}
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
-                    disabled={isAsking || !activeFile}
+                    disabled={isAsking}
                     className="pill-input"
                   />
 
-                  {/* Controller Action switches */}
+                  {/* Only Voice + Send buttons */}
                   <div className="pill-controls">
-                    <button 
-                      type="button" 
-                      className={`pill-btn ${thinkMode ? 'active' : ''}`}
-                      onClick={() => setThinkMode(!thinkMode)}
-                      title="Toggle RAG Chain Thinking Process Logs"
-                    >
-                      <Brain size={18} />
-                    </button>
                     <button 
                       type="button" 
                       className={`pill-btn ${voiceActive ? 'active' : ''}`}
