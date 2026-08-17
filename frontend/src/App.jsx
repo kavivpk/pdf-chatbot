@@ -28,6 +28,8 @@ import {
   Play
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
 import './App.css';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
@@ -670,7 +672,9 @@ function App() {
 
                       <div className={`message-bubble ${msg.type === 'ai' ? 'markdown-bubble' : ''}`}>
                         {msg.type === 'ai' ? (
-                          <ReactMarkdown>{msg.text}</ReactMarkdown>
+                          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]}>
+                            {msg.text}
+                          </ReactMarkdown>
                         ) : (
                           msg.text
                         )}
